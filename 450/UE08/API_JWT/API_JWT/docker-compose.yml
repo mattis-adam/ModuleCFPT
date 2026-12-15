@@ -1,0 +1,54 @@
+services:
+
+  mongo:
+    image: mongo
+    volumes:
+      - mongodb:/data/db
+      - ./mongodb/mongo-init.js:/docker-entrypoint-initdb.d/mongo-init.js:ro
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_ROOT_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - authentification
+
+  mongo-express:
+  # admin, pass
+    image: mongo-express
+    ports:
+      - 8200:8081
+    environment:
+      MONGO_INITDB_DATABASE: ${MONGO_INITDB_DATABASE}
+      MONGO_INITDB_ROOT_USERNAME: ${MONGO_INITDB_DATABASE}
+      MONGO_INITDB_ROOT_PASSWORD: ${MONGO_INITDB_ROOT_PASSWORD}
+      ME_CONFIG_MONGODB_URL: mongodb://${MONGO_INITDB_ROOT_USERNAME}:${MONGO_INITDB_ROOT_PASSWORD}@mongo:27017/
+    env_file:
+      - .env
+    restart: unless-stopped
+    networks:
+      - authentification
+
+  authentify:
+    build: ./authentify
+    restart: unless-stopped
+    env_file:
+      - .env
+    ports:
+      - "9081:80" 
+    depends_on: 
+      - mongo
+    volumes:
+      - node_modules:/usr/src/app/nodes_modules
+      - ./authentify/src:/usr/src/app/src
+    networks:
+      - authentification
+
+networks:
+  authentification:
+
+volumes:
+  node_modules:
+  mongodb:
