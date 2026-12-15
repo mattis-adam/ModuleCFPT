@@ -1,0 +1,46 @@
+services:
+
+  backend:
+    image: zazounet74/backend-parankoka:first
+    ports:
+      - "8080:80" # evitez le conflit avec wsl
+    depends_on: 
+      - mariadb
+    networks:
+      - database
+      - public
+
+  mariadb:
+    build: ./mariadb
+    restart: "no" # Ne pas redémarrer automatiquement le conteneur
+    ports:
+      - 3306:3306 
+    volumes:
+      - mariadb:/var/lib/mysql 
+    environment:
+      MYSQL_ROOT_PASSWORD: super # Mot de passe pour l'utilisateur root
+      MYSQL_DATABASE: tpi_parankoka # Base de données initiale qui sera créée à la première exécution
+    networks:
+      - database
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin # Image Docker officielle de phpMyAdmin
+    restart: "no" # Ne pas redémarrer automatiquement le conteneur
+    ports:
+      - 8081:80  # Le port 8081 de l'hôte est mappé au port 80 du conteneur phpMyAdmin
+    depends_on: # Dépendance du service phpMyAdmin envers le service MariaDB
+      - mariadb
+    environment:
+      PMA_HOST: mariadb  # Nom du service MariaDB auquel se connecter
+      PMA_PORT: 3306     # Port utilisé par MariaDB
+      PMA_USER: root     # Utilisateur root pour la connexion
+      PMA_PASSWORD: super  # Mot de passe pour l'utilisateur root
+    networks:
+      - database
+
+networks:
+  public:
+  database:
+
+volumes:
+  mariadb:

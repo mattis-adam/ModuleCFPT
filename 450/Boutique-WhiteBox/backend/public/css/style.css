@@ -1,0 +1,32 @@
+/*
+    Nom Prénom: Bob Eponge
+    Projet: Parankoka 
+    Détail: Projet TPI 
+    Date: 25.04.24
+*/
+
+/* Style page article */
+@media (max-width: 767px) {
+    #carouselExampleAutoplaying, #DescriptionArticle, #hourglass, #progressbar {
+        width: 100% !important;
+    }
+}
+
+/* Style page home */
+.hero-section {
+    min-height: 100vh;
+    /* 100% de la hauteur de la fenêtre visible */
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+
+.hero-section h1 {
+    font-size: 3rem;
+    font-weight: bold;
+}
+
+.hero-section p {
+    font-size: 1.25rem;
+}
